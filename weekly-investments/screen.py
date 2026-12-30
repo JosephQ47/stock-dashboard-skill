@@ -4,10 +4,12 @@ import re
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from functools import lru_cache
 from statistics import median
 
 from analyze import ROOT, read
 from market import NOW, get, prices
+from watch import update_watch
 
 API = "https://datacenter-web.eastmoney.com/api/data/v1/get"
 OUTPUT = ROOT / "screen-data.js"
@@ -59,26 +61,35 @@ def eligible_finance(report, as_of):
                     for key in ("PARENT_NETPROFIT", "YSTZ", "SJLTZ", "MGJYXJJE")))
 
 
+def universe(as_of):
+    vals = all_rows("RPT_VALUEANALYSIS_DET", "SECUCODE,SECURITY_CODE,SECURITY_NAME_ABBR,PE_TTM,PB_MRQ,BOARD_NAME",
+                    f"(TRADE_DATE='{as_of}')", "SECURITY_CODE")
+    stocks = {r["SECURITY_CODE"]: r for r in vals if r["SECUCODE"].split(".")[-1] in MARKETS}
+    if len(stocks) < 4500:
+        raise ValueError(f"Incomplete A-share universe: {len(stocks)}")
+    peers = defaultdict(list)
+    for r in stocks.values():
+        if r.get("PE_TTM") and r["PE_TTM"] > 0:
+            peers[r["BOARD_NAME"]].append(r["PE_TTM"])
+    medians = {name: median(group) for name, group in peers.items() if len(group) >= 8}
+    return stocks, medians
+
+
+FINANCE_FIELDS = "SECURITY_CODE,REPORTDATE,NOTICE_DATE,PARENT_NETPROFIT,YSTZ,SJLTZ,MGJYXJJE"
+
+
 def screen():
     market = read(ROOT / "market-data.js")
     benchmark = market["quotes"]["000300"]["close"]
     days = sorted(benchmark)
     as_of = days[-1]
     events = list(funded_events(read(ROOT / "records.js")["records"], as_of))
-    vals = all_rows("RPT_VALUEANALYSIS_DET", "SECUCODE,SECURITY_CODE,SECURITY_NAME_ABBR,PE_TTM,PB_MRQ,BOARD_NAME",
-                    f"(TRADE_DATE='{as_of}')", "SECURITY_CODE")
-    stocks = {r["SECURITY_CODE"]: r for r in vals if r["SECUCODE"].split(".")[-1] in MARKETS}
-    if len(stocks) < 4500:
-        raise ValueError(f"Incomplete A-share universe: {len(stocks)}")
-    reports = all_rows("RPT_LICO_FN_CPD", "SECURITY_CODE,REPORTDATE,NOTICE_DATE,PARENT_NETPROFIT,YSTZ,SJLTZ,MGJYXJJE",
+    stocks, medians = universe(as_of)
+    reports = all_rows("RPT_LICO_FN_CPD", FINANCE_FIELDS,
                        '(ISNEW="1")(SECURITY_TYPE_CODE="058001001")', "SECURITY_CODE")
-    if len({r["SECURITY_CODE"] for r in reports} & stocks.keys()) < 4500:
+    current_reports = {r["SECURITY_CODE"]: r for r in reports}
+    if len(current_reports.keys() & stocks.keys()) < 4500:
         raise ValueError("Incomplete financial statement coverage")
-    peers = defaultdict(list)
-    for r in stocks.values():
-        if r.get("PE_TTM") and r["PE_TTM"] > 0:
-            peers[r["BOARD_NAME"]].append(r["PE_TTM"])
-    medians = {name: median(group) for name, group in peers.items() if len(group) >= 8}
     financial = {}
     for r in reports:
         code = r["SECURITY_CODE"]
@@ -150,6 +161,27 @@ def screen():
     temp = OUTPUT.with_suffix(".tmp")
     temp.write_text("const dailyScreen = " + json.dumps(result, ensure_ascii=False, allow_nan=False) + ";\n", encoding="utf8")
     temp.replace(OUTPUT)
+
+    @lru_cache
+    def at_day(day):
+        if day == as_of and all(r.get("NOTICE_DATE", "9999")[:10] <= day
+                                for r in current_reports.values()):
+            return stocks, medians, current_reports
+        from watch import WATCH
+        tracked = ",".join(f'"{row["code"]}"' for row in read(WATCH)["cohort"])
+        statements = all_rows("RPT_LICO_FN_CPD", FINANCE_FIELDS,
+                              f"(SECURITY_CODE in ({tracked}))(NOTICE_DATE<='{day}')",
+                              "SECURITY_CODE")
+        available = {}
+        for report in statements:
+            code = report["SECURITY_CODE"]
+            previous = available.get(code)
+            if previous is None or (report["REPORTDATE"], report["NOTICE_DATE"]) > (
+                    previous["REPORTDATE"], previous["NOTICE_DATE"]):
+                available[code] = report
+        return (*(universe(day) if day != as_of else (stocks, medians)), available)
+
+    update_watch(benchmark, result, at_day, eligible_finance)
     print({key: len(value) if key == "stocks" else value for key, value in result.items()})
 
 

@@ -54,7 +54,7 @@ jobs:
           python weekly-investments/analyze.py
       - name: Save updated disclosures
         run: |
-          git add -- weekly-investments/{records.js,research.js,market-data.js,screen-data.js}
+          git add -- weekly-investments/{records.js,research.js,market-data.js,screen-data.js,watch-data.js}
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -64,7 +64,7 @@ jobs:
       - name: Prepare public files
         run: |
           mkdir public
-          cp weekly-investments/{index.html,style.css,weekly.js,records.js,research.js,insights.js,market.js,market-data.js,screen.js,screen-data.js} public/
+          cp weekly-investments/{index.html,style.css,weekly.js,records.js,research.js,insights.js,market.js,market-data.js,screen.js,screen-data.js,watch.js,watch-data.js} public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
