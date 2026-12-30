@@ -16,3 +16,14 @@
 .issuer small{color:var(--accent)}
 .reader-note p{line-height:1.8}
 #outlook .signal{border-left:2px solid #cdad75;padding-left:12px;margin:12px 0}#outlook small{display:block;margin-top:8px}
+.valuation,.reaction{font-size:14px;line-height:1.75;border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-variant-numeric:tabular-nums}
+.valuation a{font-size:13px;font-weight:400;color:var(--muted)}
+.valuation meter{display:block;width:100%;height:10px;margin-bottom:4px}
+.reaction table{width:100%;border-collapse:collapse;text-align:right;margin:8px 0}
+.reaction td,.reaction th{padding:6px 2px;border-bottom:1px solid var(--line)}
+.reaction :is(td,th):first-child{text-align:left}
+.reaction td small{display:block;font:12px Consolas,monospace}
+.reaction select{margin:8px 0}
+.ahead{color:#a63319}.behind{color:#006956}
+#outlook a{color:#fbdca1}#outlook h3:not(:first-child){margin-top:16px}
+@media(max-width:500px){.reaction table{font-size:12px}.reaction td,.reaction th{padding:4px 1px}.reader-note{padding:10px}.reaction td small{font-size:11px}}

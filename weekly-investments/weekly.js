@@ -119,6 +119,7 @@ function card(row) {
       if (view === 'invest' && item !== row && assessment(item)) {
         details.append(element('p', '当期假设 · ' + assessment(item).hypothesis));
       }
+      if (view === 'invest' && item !== row) details.append(marketPanel(item));
     }
     article.append(details);
   }

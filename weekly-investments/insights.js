@@ -108,9 +108,11 @@ function renderResearch(note, row) {
     const block = element('div','','issuer');
     const level = key === 'power' ? '融资主体' : row.project === '雄忻高铁雄保段-GZ02' ? '已中标' : '业务相关 · 待核实';
     block.append(link, element('small',level), element('p',business + '。' + reason));
+    addValuation(block, code);
     note.append(block);
   }
   if (!companies.length) note.append(element('p','目前缺少足够线索锁定具体 A 股公司。'));
+  note.append(marketPanel(row));
   for (const [label, content] of [['后续看什么',metrics],['什么会削弱判断',risk],['择业线索',jobs]]) {
     note.append(element('strong',label),element('p',content));
   }
@@ -139,7 +141,8 @@ function renderOutlook(items) {
   box.append(element('p', broad.length
     ? '短期看政策力度是否超出预期。若相关板块相对沪深 300 走强，再看一到两个季度内销量、订单和利润能否同步改善。只有盈利改善扩展到多个行业，才更支持大盘受益的判断。'
     : '当前结果以项目进度为主，影响更集中在具体地区和企业。要推断全国景气度，还需对照同行订单和行业总量。'));
-  box.append(element('small','推演未接入实时行情。公司链接指向业务披露，项目参与情况以原始公告为准。'));
+  watchlist(box,items);
+  box.append(element('small','公司链接指向业务披露，项目参与情况以原始公告为准。'));
   const ready = items.filter(row => assessment(row)).length;
   box.append(element('small','已完成 AI 分析 ' + ready + ' / ' + items.length + ' 项 · 模型依据标题、金额及摘要推演，企业与岗位按业务资料匹配。'));
 }
