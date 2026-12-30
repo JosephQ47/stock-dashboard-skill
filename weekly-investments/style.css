@@ -27,3 +27,8 @@
 .ahead{color:#a63319}.behind{color:#006956}
 #outlook a{color:#fbdca1}#outlook h3:not(:first-child){margin-top:16px}
 @media(max-width:500px){.reaction table{font-size:12px}.reaction td,.reaction th{padding:4px 1px}.reader-note{padding:10px}.reaction td small{font-size:11px}}
+.daily-screen{margin:24px 0;padding:18px;background:#eef2ea;border:1px solid var(--line);border-radius:6px}
+.daily-screen h3{margin-top:16px}
+.daily-screen p{margin:7px 0;font-size:14px}
+.daily-screen summary{cursor:pointer;font-weight:bold}
+.screen-company{background:#fffefa;border:1px solid var(--line);border-radius:4px;margin:8px 0;padding:10px 12px}

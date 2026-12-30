@@ -20,9 +20,9 @@ def get(url, **params):
     return response.json()
 
 
-def prices(code):
-    sh = code.startswith(("6", "5")) or code == "000300"
-    symbol = ("sh" if sh else "sz") + code
+def prices(code, exchange=None):
+    exchange = exchange or ("SH" if code.startswith(("6", "5")) or code == "000300" else "SZ")
+    symbol = exchange.lower() + code
     try:
         data = get("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get",
                    param=f"{symbol},day,,,640,qfq")["data"][symbol]
@@ -30,7 +30,7 @@ def prices(code):
         origin = "腾讯"
     except (requests.RequestException, KeyError, ValueError, TypeError):
         data = get("https://push2his.eastmoney.com/api/qt/stock/kline/get",
-                   secid=f"{int(sh)}.{code}", klt=101, fqt=1, lmt=640, end=20500101,
+                   secid=f"{int(exchange == 'SH')}.{code}", klt=101, fqt=1, lmt=640, end=20500101,
                    fields1="f1,f2,f3", fields2="f51,f52,f53")["data"]
         lines = [s.split(",") for s in data["klines"]]
         origin = "东方财富"
