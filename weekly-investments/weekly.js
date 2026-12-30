@@ -34,11 +34,13 @@ for (const [name, state] of checks) {
     (state.status !== '已检查' && state.success ? '（上次完成 ' + state.success + '）' : '')));
 }
 let field = '';
-let view = 'all';
+let view = location.hash === '#invest' ? 'invest' : location.hash === '#work' ? 'work' : 'all';
 const views = document.querySelectorAll('[data-view]');
 for (const button of views) {
+  button.setAttribute('aria-pressed', String(button.dataset.view === view));
   button.onclick = () => {
     view = button.dataset.view;
+    history.replaceState(null, '', '#' + view);
     for (const option of views) option.setAttribute('aria-pressed', String(option === button));
     render();
   };
@@ -48,26 +50,15 @@ const selectedRows = () => records.filter(row => monday(row.date) === week.value
 function relevant(row) {
   const subject = row.title + row.detail;
   if (view === 'life') return !row.scope.includes('境外') && /贴息|换新|住宅|电梯|小区|排水|灌区|高铁开通/.test(subject);
-  if (view === 'work') return /中标|候选|开工|核准|推介|融资|设备更新|招标|签约/.test(subject + row.stage);
+  
   return true;
-}
-
-function investmentNote(row) {
-  if (/融资完成/.test(row.stage)) return '融资解决的是钱从哪里来。对照募集资金使用报告，查实际投入了多少、项目何时并网，再看新增发电收入能否覆盖成本。';
-  if (/候选/.test(row.stage)) return '报价仍在公示。等正式中标结果公布后，再核对上市公司或子公司的实际合同份额。';
-  if (/中标/.test(row.stage)) return '先核对合同归属和标段。把企业实际承接的金额与上年收入比较，再查交付、毛利和收款进度。招标控制价只是报价上限。';
-  if (/换新|贴息/.test(row.title)) return '这类政策可能影响购买时间。跟踪补贴适用品类的销量和成交均价，再看企业毛利率，才能判断需求变化是否转化为利润。';
-  if (/设备更新/.test(row.title)) return '清单覆盖多个行业。判断具体厂商能拿多少订单，要查地方采购清单、设备数量和中标供应商。';
-  if (/境外/.test(row.scope)) return '承建方主要按合同取得工程款。查公司披露的履约进度、应收账款和汇率影响，不能直接用电站未来售电额估算承建收入。';
-  if (/投产|运营|并网/.test(row.stage)) return '先分清运营方和承建方。运营方要看实际利用率、收费和运营成本，承建方要看验收和工程款回收。';
-  return '从项目走到企业收入还要经过采购、交付和结算。先查资金来源和招标清单，找到具体供应商后再对照其财报。';
 }
 
 function readerNote(row) {
   const topic = row.title + row.detail;
   if (row.stage === '计划披露') return ['关注项目落地时间的人', '目前披露的是计划。等正式开工、发行结果或投产公告，再确认实际进度。'];
   if (/排水管网/.test(row.title)) return ['附近居民和沿街经营者', '先查施工路段和交通导改通知，判断是否影响门店出入或通勤。页面列出的招标控制价是报价上限。'];
-  if (/消费品|换新/.test(row.title)) return ['近期准备换车或买家电的人', '买之前查所在城市的活动入口、品类、发票日期和补贴余额。全国资金下达后，各地开放申领的时间可能不同。'];
+  if (/消费品|换新/.test(row.title)) return ['近期考虑购买新能源车或家庭清洁机器人的人', '买之前查所在城市的活动入口、品类、发票日期和补贴余额。全国资金下达后，各地开放申领的时间可能不同。'];
   if (/贴息/.test(topic)) return ['准备申请相关贷款的个人或经营者', '先问经办银行你的贷款用途、起息日期是否符合条件，再用贴息后的实际利息比较成本。'];
   if (/首批设备更新/.test(row.title)) return ['需要更新设备的单位、老旧电梯小区的业主', '这笔钱支持项目实施。关心自家电梯，可以向物业或街道查本小区是否进了当地清单，再看施工和分摊方案。'];
   if (row.stage === '融资完成') return ['关注这家企业或给项目供货的人', '募集完成说明建设资金有了来源。想判断谁能拿到订单，接着看设备招标、中标单位和合同金额。'];
@@ -97,12 +88,10 @@ function card(row) {
   const [audience, takeaway] = readerNote(row);
   const note = element('section', '', 'reader-note');
   if (view === 'invest') {
-    note.append(element('strong','这条消息怎样影响企业？'), element('p',investmentNote(row)));
+    renderResearch(note, row);
   } else if (view === 'work') {
-    const clue = /中标确定/.test(row.stage) ? '这次采购已有中标方。想参与后续供应，可以核对承包单位、合同范围和下一标段。'
-      : /候选/.test(row.stage) ? '先查候选人名单和公示截止日，等正式结果确认承接单位。'
-      : '从原文查实施单位和建设地点，再找对应的招标计划或招聘信息。公告里的投资金额不能直接换算成岗位数量。';
-    note.append(element('strong','从哪里找业务或岗位？'), element('p',clue));
+    note.append(element('strong','可以搜哪些岗位？'), element('p',profile(row)[5]));
+    note.append(element('small','岗位方向依据项目阶段推断，实际招聘以企业发布为准。'));
   } else {
     note.append(element('strong','和我有什么关系？'), element('small',audience),element('p',takeaway));
   }
@@ -127,6 +116,9 @@ function card(row) {
         line.append(link);
       }
       details.append(line);
+      if (view === 'invest' && item !== row && assessment(item)) {
+        details.append(element('p', '当期假设 · ' + assessment(item).hypothesis));
+      }
     }
     article.append(details);
   }
@@ -137,13 +129,14 @@ function render() {
   const term = query.value.trim().toLowerCase();
   const matches = rows.filter(row =>
     relevant(row) && (!field || field === row.field) && (!stage.value || stage.value === row.stage) &&
-    [row.title, row.owner, row.detail, row.field, row.scope, row.amount].join(' ').toLowerCase().includes(term)
+    [row.title, row.owner, row.detail, row.field, row.scope, row.amount, researchTerms(row)].join(' ').toLowerCase().includes(term)
   ).sort((a,b) => b.date.localeCompare(a.date));
   const projects = new Map();
   for (const item of matches) {
     if (!projects.has(item.project)) projects.set(item.project, item);
   }
   el('count').textContent = projects.size + ' 个项目或专项 · ' + matches.length + ' 条披露';
+  renderOutlook([...projects.values()]);
   el('feed').replaceChildren(...[...projects.values()].map(card));
   if (!matches.length) el('feed').append(element('p', rows.length ? '当前筛选没有匹配记录。' : '本周尚无已核对的记录，可切换周次查看往期。', 'empty'));
   const counts = new Map();

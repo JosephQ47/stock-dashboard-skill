@@ -6,3 +6,13 @@
 .views button{background:transparent;border:1px solid var(--line);border-radius:5px;padding:7px 12px;cursor:pointer;font-size:14px}
 .views button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
 @media(max-width:460px){.views{display:grid;grid-template-columns:repeat(2,1fr)}.layout{gap:18px}.heading{gap:4px}.heading output{font-size:12px}}
+#outlook{margin-top:18px;padding:18px;background:#193832;color:#fff;border-radius:6px}
+#outlook p{font-size:15px;line-height:1.75}
+#outlook small{color:#c6dad1}
+.reader-note strong{display:block;font-size:15px;margin-top:12px}
+.reader-note strong:first-child{margin:0;font-size:17px}
+.issuer{background:#fffefa;padding:12px;margin:12px 0;border:1px solid var(--line);border-radius:5px}
+.issuer a{font-weight:bold;font-size:15px}
+.issuer small{color:var(--accent)}
+.reader-note p{line-height:1.8}
+#outlook .signal{border-left:2px solid #cdad75;padding-left:12px;margin:12px 0}#outlook small{display:block;margin-top:8px}

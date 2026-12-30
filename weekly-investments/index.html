@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>本周变化 · 投资观察</title><link rel="stylesheet" href="style.css"><script defer src="records.js"></script><script defer src="weekly.js"></script></head>
+<title>本周变化 · 投资观察</title><link rel="stylesheet" href="style.css"><script defer src="records.js"></script><script defer src="research.js"></script><script defer src="insights.js"></script><script defer src="weekly.js"></script></head>
 <body><header><div class="wrap mast"><strong><i aria-hidden="true">▥</i> 投资观察</strong><a href="https://h-jett.github.io/etf-radar/index.html" target="_blank" rel="noopener">国家队持仓 ↗</a></div></header>
 <main class="wrap"><section class="hero"><div><small>投资披露周报</small><h1>本周变化<span>.</span></h1><p>从政策文件到项目中标，逐条追踪公开披露。</p></div><div class="period"><label for="week">披露周次</label><select id="week"></select><small id="checked"></small></div></section>
 <div class="layout"><section><div class="heading"><h2>披露明细</h2><output id="count" aria-live="polite"></output></div>
 <div class="views" role="group" aria-label="选择阅读角度">
   <button data-view="all" aria-pressed="true">全部</button>
   <button data-view="life" aria-pressed="false">生活与补贴</button>
-  <button data-view="work" aria-pressed="false">工作与订单</button>
+  <button data-view="work" aria-pressed="false">择业与订单</button>
   <button data-view="invest" aria-pressed="false">投资观察</button>
 </div>
-<div class="filters"><input id="query" type="search" placeholder="搜索项目、地区或金额" aria-label="搜索项目、机构、地区或金额"><select id="stage" aria-label="筛选披露阶段"></select></div>
-<div id="feed"></div></section><aside><h2>资金投向</h2><p class="note">按本期收录的披露条数</p><div id="fields"></div>
+<div class="filters"><input id="query" type="search" placeholder="搜索项目、公司、代码或岗位" aria-label="搜索项目、机构、地区或金额"><select id="stage" aria-label="筛选披露阶段"></select></div>
+<div id="outlook" hidden></div><div id="feed"></div></section><aside><h2>资金投向</h2><p class="note">按本期收录的披露条数</p><div id="fields"></div>
 <div class="source"><h3>收录口径</h3><p>按北京时间的公告公开日归周。同一项目的后续披露归入进展记录。金额按项目、批次或标段保留各自口径；总投资、融资和中标价分别展示。</p></div><div class="source" id="checks"><h3>官网巡检</h3><p>每天 19:00（北京时间）</p></div>
 <div class="holdings"><small>二级市场</small><h3>国家队持仓</h3><p>查看汇金、证金等机构的 ETF 与个股持仓及对应报告期。</p><a href="https://h-jett.github.io/etf-radar/index.html" target="_blank" rel="noopener">查看持仓看板 ↗</a><a class="repo" href="https://github.com/h-jett/etf-radar" target="_blank" rel="noopener">GitHub 源项目 ↗</a></div></aside></div></main></body></html>
 
