@@ -42,6 +42,8 @@ def fetch(session, url):
 
 
 def classify(title):
+    if re.search(r"(拟|计划|预计|有望|将于).{0,12}(开工|投产|投运|并网|通车|定增|募集)|募资计划|定增预案", title):
+        return "计划披露"
     if re.search("解读|答记者问|一图|评论|会议|拟中标|招标失败", title):
         return None
     return next((stage for stage, pattern in STAGES if re.search(pattern, title)), None)
@@ -71,10 +73,21 @@ def parse(page, url, name, rows, since, today):
         raise ValueError("missing article text")
     text = title + " " + intro
     code = re.search(r"项目代码[：:]\s*([\d-]{16,})", body.get_text(" ", strip=True))
-    aliases = {r["project"] for r in rows if len(r["project"]) >= 5 and r["project"] in text}
+    aliases = set()
+    for row in rows:
+        project_key = row["project"]
+        names = [project_key]
+        if "-" in project_key:
+            names.append(project_key.split("-")[-1])
+        if any(len(alias) >= 5 and alias in text for alias in names):
+            aliases.add(project_key)
     # Prefer a bounded project name. Keep distinct phases and lots separate.
     named = re.search(r"^(.{3,45}?(?:项目|工程|电站|风电场)(?:[一二三四]期|第[一二三四]标段)?)", title)
-    project = code[1] if code else next(iter(aliases)) if len(aliases)==1 else (named[1] if named else title)
+    project = named[1] if named else title
+    if len(aliases) == 1 and not re.search(r"第?[一二三四五六七八九十0-9]+(?:标段|期|批)", title):
+        project = next(iter(aliases))
+    if code:
+        project = code[1]
     field = next((f for f, p in FIELDS if re.search(p,text)), "其他投资")
     item = dict(date=day, project=project, event=title, stage=stage, title=title, field=field,
                 owner=name+"（披露）", scope="部门披露" if name in ("财政部","国家发展改革委") else "央企披露",
@@ -82,7 +95,9 @@ def parse(page, url, name, rows, since, today):
     figures = set(AMOUNT.findall(intro))
     if len(figures)==1:
         kind, number, unit = figures.pop()
-        item.update(amount=number+" "+unit+" · "+kind, fund=project+"-"+kind)
+        qualifier = "约" if re.search(kind + "约", intro) else ""
+        kind = {"总投资": "项目总投资", "募集资金总额": "募集资金"}.get(kind, kind)
+        item.update(amount=qualifier+number+" "+unit+" · "+kind, fund=project+"-"+kind)
     return item
 
 
@@ -132,6 +147,9 @@ def run():
                     failures += 1
             batch["checks"][name] = ("部分完成" if completed else "访问失败") if failures else "已检查"
     publish(batch)
+    for name, status in batch["checks"].items():
+        if status != "已检查":
+            print(f"::warning::{name} {status}，已保留历史记录")
     print(batch["checks"], "新增候选", len(batch["records"]))
 
 
