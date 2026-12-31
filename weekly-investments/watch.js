@@ -4,6 +4,14 @@ if (typeof watchData !== 'undefined') {
   const rowsBox = document.getElementById('watch-results');
   const archive = document.getElementById('watch-archive');
   const list = watchData.cohort;
+  const first = watchData.selection || watchData.snapshots[list[0].date];
+  if (first?.matched != null) {
+    const rules = document.getElementById('watch-selection-counts');
+    rules.textContent = first.asOf + ' 首轮复核：' + first.universe.toLocaleString('zh-CN') +
+      ' 只 A 股 → ' + first.financial + ' 只通过估值与业绩 → ' + first.matched +
+      ' 只匹配资金支持的产品 → ' + first.selected + ' 只通过初始行情检查。';
+    if (first.matched === first.selected) rules.append(' 这一步没有额外淘汰。');
+  }
   const allDays = new Set(Object.keys(watchData.snapshots));
   for (const row of list) {
     for (const day of Object.keys(row.history || {})) allDays.add(day);
@@ -16,6 +24,7 @@ if (typeof watchData !== 'undefined') {
 
   function displayWatch() {
     const day = chooseDay.value;
+    for (const canvas of rowsBox.querySelectorAll('canvas')) watchChartResize.unobserve(canvas);
     rowsBox.replaceChildren();
     for (const row of list) {
       const info = row.history?.[day];
@@ -35,6 +44,17 @@ if (typeof watchData !== 'undefined') {
         ? ' · 到期，等待完整数据判定' : '')));
       if (info) card.append(screenNode('p','自公告日前收盘起，个股 ' + format(info.stock) + '%，沪深 300 ' +
         format(info.index) + '%，超额 ' + format(info.excess) + ' 个百分点。'));
+      card.addEventListener('toggle', () => {
+        if (!card.open || card.querySelector('figure')) return;
+        const chart = watchChart(row, day);
+        summary.after(chart);
+        const canvas = chart.querySelector('canvas');
+        if (canvas) watchChartResize.observe(canvas);
+      });
+      card.append(screenNode('p','首批观察依据｜' + row.segment + '占披露收入 ' + row.share +
+        '%。当时滚动 PE ' + row.pe + ' 倍，同行中位数 ' + row.median +
+        ' 倍。营收同比 +' + row.sales + '%，归母利润同比 +' + row.profit +
+        '%，每股经营现金流 ' + row.cash + ' 元。'));
       if (row.decision?.date <= day) {
         const reasons = document.createElement('ul');
         for (const reason of row.decision.reasons) reasons.append(screenNode('li',reason));

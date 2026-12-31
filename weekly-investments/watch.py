@@ -59,6 +59,7 @@ def update_watch(benchmark, result, at_day, eligible_finance):
                 continue
             history = row.setdefault("history", {})
             start = before[-1]
+            row["baseline"] = start
             pre = relative(close, benchmark, before[-6], start)
             for day in (d for d in days if d >= row["date"] and d not in history):
                 observation = relative(close, benchmark, start, day)
@@ -74,6 +75,8 @@ def update_watch(benchmark, result, at_day, eligible_finance):
                 if outcome:
                     row["decision"] = outcome
     data["marketDate"] = result["asOf"]
+    if result["asOf"] == data["cohort"][0]["date"] and "selection" not in data:
+        data["selection"] = {key: result[key] for key in ("asOf", "universe", "financial", "matched", "selected")}
     data["snapshots"][result["asOf"]] = result
     temp = WATCH.with_suffix(".tmp")
     temp.write_text("const watchData = " + json.dumps(data, ensure_ascii=False, allow_nan=False) + ";\n", encoding="utf8")

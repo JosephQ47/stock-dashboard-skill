@@ -157,6 +157,7 @@ def screen():
                                sessions=len(after), gap=round(gap, 2), pre=round(pre_gap, 2)))
     picked.sort(key=lambda r: (r["sessions"] < 5, r["pe"]/r["median"], -r["share"], r["code"]))
     result = dict(asOf=as_of, checked=NOW.date().isoformat(), universe=len(stocks), financial=len(financial), events=len(events),
+                  matched=len({code for code, _ in matches}), selected=len({r["code"] for r in picked}),
                   missing=len(set(missing)), stocks=picked)
     temp = OUTPUT.with_suffix(".tmp")
     temp.write_text("const dailyScreen = " + json.dumps(result, ensure_ascii=False, allow_nan=False) + ";\n", encoding="utf8")

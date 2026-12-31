@@ -64,7 +64,7 @@ jobs:
       - name: Prepare public files
         run: |
           mkdir public
-          cp weekly-investments/{index.html,style.css,weekly.js,records.js,research.js,insights.js,market.js,market-data.js,screen.js,screen-data.js,watch.js,watch-data.js} public/
+          cp weekly-investments/{index.html,style.css,weekly.js,records.js,research.js,insights.js,market.js,market-data.js,screen.js,screen-data.js,watch.js,watch-chart.js,watch-data.js} public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

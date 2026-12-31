@@ -136,3 +136,15 @@ summary { min-height: 44px; padding-block: 9px; font-weight: 650; }
   .reader-note { padding: 9px; }
 }
 .period { min-width: 0; max-width: 100%; }
+:root { --chart-index:#586c85; --chart-mark:#926010; }
+@media(prefers-color-scheme:dark) {
+  :root { --chart-index:#bdcad9; --chart-mark:#ffce75; }
+}
+.watch-company[open] { grid-column: 1 / -1; }
+.watch-chart { margin: 10px 0 14px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.watch-chart figcaption { font-weight: 650; }
+.watch-chart canvas { display: block; width: 100%; height: 170px; margin-block: 6px; }
+.watch-chart-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); }
+.watch-chart-legend span::before { content: ""; display: inline-block; width: 1.2em; margin-right: .4em; vertical-align: middle; border-top: 2px solid var(--accent); }
+.watch-chart-legend span+span::before { border-top: 2px dashed var(--chart-index); }
+.watch-chart output { display: block; margin-top: 5px; }
