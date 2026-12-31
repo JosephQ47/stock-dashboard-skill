@@ -135,3 +135,4 @@ summary { min-height: 44px; padding-block: 9px; font-weight: 650; }
   .reaction td small { font-size: .7rem; }
   .reader-note { padding: 9px; }
 }
+.period { min-width: 0; max-width: 100%; }
