@@ -16,7 +16,7 @@ function showMarketBrief() {
   document.getElementById('brief-window').textContent = '近 ' + (closes.length-1) +
     ' 个交易日 ' + (change > 0 ? '+' : '') + change.toFixed(2) + '%';
   brief.hidden = false;
-  const observer = new ResizeObserver(() => {
+  function draw() {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (!width || !height) return;
@@ -30,7 +30,8 @@ function showMarketBrief() {
     const points = values.map((value,index) => [3+(width-6)*index/(values.length-1),
       6+(height-12)*(1-(value-min)/range)]);
     const gradient = context.createLinearGradient(0,0,0,height);
-    gradient.addColorStop(0,'rgba(89, 155, 249, .30)');
+    const accent = getComputedStyle(brief).getPropertyValue('--accent').trim();
+    gradient.addColorStop(0,accent + '38');
     gradient.addColorStop(1,'rgba(89, 155, 249, 0)');
     context.beginPath();
     points.forEach(([x,y],index) => index ? context.lineTo(x,y) : context.moveTo(x,y));
@@ -40,15 +41,17 @@ function showMarketBrief() {
     context.fill();
     context.beginPath();
     points.forEach(([x,y],index) => index ? context.lineTo(x,y) : context.moveTo(x,y));
-    context.strokeStyle = '#9ac7ff';
+    context.strokeStyle = accent;
     context.lineWidth = 2;
     context.stroke();
     context.beginPath();
     context.arc(...points.at(-1),3,0,Math.PI*2);
-    context.fillStyle = '#e9f4ff';
+    context.fillStyle = accent;
     context.fill();
-  });
+  }
+  const observer = new ResizeObserver(draw);
   observer.observe(canvas);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
 }
 showMarketBrief();
 

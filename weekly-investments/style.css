@@ -207,3 +207,81 @@ summary { min-height: 44px; padding-block: 9px; font-weight: 650; }
   #watch-results { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Use Apple platform fonts when the visitor has them installed. */
+:root {
+  --font-display: "SF Pro SC", "SF Pro Display", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei UI", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-text: "SF Pro SC", "SF Pro Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei UI", "Noto Sans CJK SC", system-ui, sans-serif;
+  --paper: #f5f5f7;
+  --surface: #fff;
+  --inset: #ededf0;
+  --ink: #1d1d1f;
+  --muted: #58585d;
+  --line: #d6d6da;
+  --accent: #0066cc;
+  --panel: #f5f5f7;
+  --panel-text: #1d1d1f;
+  --panel-muted: #58585d;
+  --chart-index: #66666e;
+  font-family: var(--font-text);
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --paper: #17171a; --surface: #222225; --inset: #303035;
+    --ink: #f5f5f7; --muted: #b6b6bd; --line: #44444a; --accent: #83baff;
+    --panel: #303035; --panel-text: #f5f5f7; --panel-muted: #b6b6bd; --chart-index: #b6b6bd;
+  }
+}
+h1,h2,h3,.screen-verdict,.brief-close,.chart-reading strong { font-family: var(--font-display); font-weight: 600; }
+h1 { letter-spacing: -.041em; }
+h2,h3 { letter-spacing: -.02em; }
+.mast .brand { font-weight: 600; }
+.hero {
+  grid-template-columns: minmax(0,1fr);
+  gap: 20px;
+  justify-items: center;
+  text-align: center;
+  background: var(--surface);
+  color: var(--ink);
+  padding: clamp(26px, 5vw, 52px) clamp(16px, 4vw, 38px);
+  border-radius: 24px;
+}
+.hero h1 { font-size: clamp(2rem, 5.5vw, 3.5rem); font-weight: 600; letter-spacing: -.045em; }
+.hero .hero-label,.hero .brief-label,.brief-heading time { color: var(--muted); }
+.hero .brief-close { color: var(--ink); }
+.hero-link { margin-top: 14px; background: var(--accent); color: var(--surface); font-weight: 500; }
+.hero-link:hover { background: var(--accent); text-decoration: underline; }
+.hero-link:focus-visible { outline-color: var(--accent); }
+.market-brief { width: min(100%, 560px); border: 0; background: var(--paper); border-radius: 16px; padding: 12px 16px; text-align: left; }
+#brief-trend { height: clamp(54px, 8vw, 82px); }
+#daily-screen { padding: clamp(16px, 4vw, 40px); }
+#daily-screen > h2, .screen-verdict, .section-date { text-align: center; }
+.screen-verdict { font-size: clamp(1.4rem, 4vw, 2.4rem); letter-spacing: -.029em; line-height: 1.25; margin: 8px 0; }
+.section-date { color: var(--muted); }
+.screen-totals { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 22px; margin: 18px 0; }
+.screen-totals div { display: flex; flex-direction: column-reverse; text-align: center; }
+.screen-totals dt,.screen-company small { font-size: .8125rem; color: var(--muted); }
+.screen-totals dd { margin: 0; font: 600 clamp(1.25rem, 3vw, 1.75rem)/1.15 var(--font-display); font-variant-numeric: tabular-nums; }
+#daily-screen .screen-company { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; margin: 0; padding: 0 0 8px; }
+#daily-screen .screen-company summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; min-height: 54px; list-style: none; }
+#daily-screen .screen-company summary::-webkit-details-marker { display: none; }
+#daily-screen .screen-company summary small { display: block; font-weight: 400; }
+.screen-pe { text-align: right; margin-left: auto; }
+.screen-pe small::after { content: " ＋"; color: var(--accent); }
+.screen-company[open] .screen-pe small::after { content: " －"; }
+#outlook { border: 0; }
+#outlook a { color: var(--accent); }
+.disclosure-conclusion { color: var(--ink); font-size: 1rem; }
+.card h3 { font-size: clamp(1.16rem, 3vw, 1.45rem); }
+.disclosure-details { margin-top: 4px; }
+.disclosure-details > summary { color: var(--accent); font-size: .9375rem; font-weight: 500; }
+.watch-chart { padding: clamp(12px, 3vw, 22px); background: var(--paper); border: 0; border-radius: 16px; }
+.watch-chart figcaption { font: 600 clamp(1.18rem, 4vw, 1.65rem)/1.2 var(--font-display); }
+.watch-chart .chart-reading { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 8px 0; }
+.chart-reading span { display: grid; gap: 1px; }
+.chart-reading strong { font-size: clamp(1.33rem, 4vw, 1.9rem); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.watch-chart label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.watch-chart > small { display: block; margin-top: 5px; }
+@media(max-width:520px) {
+  .hero { gap: 14px; }
+  .bottom a { display: inline-flex; min-height: 44px; align-items: center; }
+}

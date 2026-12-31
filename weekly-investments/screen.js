@@ -18,10 +18,18 @@ if (typeof dailyScreen === 'undefined' || !dailyScreen.asOf) {
 } else {
   const ready = dailyScreen.stocks.filter(row => row.sessions >= 5);
   const pending = dailyScreen.stocks.filter(row => row.sessions < 5);
-  const facts = screenNode('p',
-    dailyScreen.asOf + ' 收盘 · ' + dailyScreen.universe.toLocaleString('zh-CN') + ' 只沪深北 A 股 · ' +
-    dailyScreen.financial + ' 只通过估值与业绩筛选 · ' + ready.length + ' 条通过全部条件');
-  screenBox.append(facts);
+  const status = screenNode('p', ready.length ? ready.length + ' 条通过全部条件' : '今日暂无正式入选');
+  status.className = 'screen-verdict';
+  const facts = screenNode('p', dailyScreen.asOf + ' 收盘');
+  facts.className = 'section-date';
+  const totals = screenNode('dl','');
+  totals.className = 'screen-totals';
+  for (const [label,value] of [['覆盖沪深北 A 股',dailyScreen.universe],['通过估值与业绩',dailyScreen.financial],['仍在观察',pending.length]]) {
+    const group = screenNode('div','');
+    group.append(screenNode('dt',label),screenNode('dd',value.toLocaleString('zh-CN')));
+    totals.append(group);
+  }
+  screenBox.append(status,facts,totals);
   if (market.checked > (dailyScreen.checked || dailyScreen.asOf) || dailyScreen.asOf < Object.keys(market.quotes['000300'].close).at(-1)) {
     screenBox.append(screenNode('p','筛选数据滞后，正在显示上次完成的结果。'));
   }
@@ -32,16 +40,18 @@ if (typeof dailyScreen === 'undefined' || !dailyScreen.asOf) {
     screenNode('p','政策资金为整批口径。产品匹配表示公司业务可能受到需求传导。价格筛选用于排除已经明显走强的样本。当前政策覆盖取决于公开公告及可识别的产品，财报和估值来自东方财富。'));
   screenBox.append(rules);
   for (const [title, group] of [['今日研究名单',ready],['等待公告后满 5 个交易日',pending]]) {
-    if (!group.length) {
-      if (group === ready) screenBox.append(screenNode('p','今日暂无公司同时通过四项条件。'));
-      continue;
-    }
+    if (!group.length) continue;
     screenBox.append(screenNode('h3',title));
-    for (const [i,row] of group.entries()) {
+    for (const row of group) {
       const card = document.createElement('details');
       card.className = 'screen-company';
-      card.open = i === 0;
-      const summary = screenNode('summary',row.name + ' ' + row.code + ' · PE ' + row.pe + ' 倍');
+      const summary = screenNode('summary','');
+      const company = screenNode('span','');
+      company.append(screenNode('strong',row.name),screenNode('small',row.code + ' · ' + row.segment));
+      const metric = screenNode('span','');
+      metric.className = 'screen-pe';
+      metric.append(screenNode('strong',row.pe + ' 倍'),screenNode('small','滚动市盈率'));
+      summary.append(company,metric);
       card.append(summary,
         screenNode('p','资金与业务｜' + row.disclosure + '，' + row.amount + '。' + row.segment +
           '占公司披露收入 ' + row.share + '%（' + row.segmentDate + '）。'),

@@ -125,7 +125,7 @@ function renderOutlook(items) {
   if (box.hidden) return;
   const broad = items.filter(row => /政策发布|资金下达/.test(row.stage));
   const operating = items.filter(row => /投产|运营|并网/.test(row.stage));
-  box.append(element('h3','这些消息能影响大盘吗？'));
+  box.append(element('summary','市场概览与估值'));
   box.append(element('p','当前结果中有 ' + broad.length + ' 项政策或资金安排，' + operating.length + ' 项进入投产、并网或运营阶段。'));
   const signals = [];
   if (items.some(row => row.fund === '两新2027-首批消费品换新')) {

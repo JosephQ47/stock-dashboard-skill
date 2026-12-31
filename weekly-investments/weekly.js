@@ -84,8 +84,13 @@ function card(row) {
   source.rel = 'noopener';
   source.setAttribute('aria-label', row.title + '，查看原始公告');
   bottom.append(element('strong', row.amount), source);
-  article.append(meta, element('h3', row.title), element('small', row.owner), element('p', row.detail), bottom);
   const [audience, takeaway] = readerNote(row);
+  const conclusion = view === 'invest' ? profile(row)[1] : view === 'work' ? profile(row)[5] : takeaway;
+  const excerpt = conclusion.match(/^[^。！？]+[。！？]?/)?.[0] || conclusion;
+  article.append(meta, element('h3', row.title), element('p',excerpt,'disclosure-conclusion'), bottom);
+  const expanded = element('details','','disclosure-details');
+  expanded.append(element('summary',view === 'invest' ? '查看投资分析与行情' : '查看披露详情'),
+    element('small',row.owner),element('p',row.detail));
   const note = element('section', '', 'reader-note');
   if (view === 'invest') {
     renderResearch(note, row);
@@ -95,7 +100,7 @@ function card(row) {
   } else {
     note.append(element('strong','和我有什么关系？'), element('small',audience),element('p',takeaway));
   }
-  article.append(note);
+  expanded.append(note);
   const history = records.filter(item => item.project === row.project && item.date <= shift(week.value, 6))
     .sort((a,b) => a.date.localeCompare(b.date));
   if (history.length > 1 || history.some(item => item.links?.length)) {
@@ -121,8 +126,9 @@ function card(row) {
       }
       if (view === 'invest' && item !== row) details.append(marketPanel(item));
     }
-    article.append(details);
+    expanded.append(details);
   }
+  article.append(expanded);
   return article;
 }
 function render() {

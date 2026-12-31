@@ -13,7 +13,7 @@ function watchChart(row, through) {
   const fifth = row.decision?.date || days.filter(day => day > row.date)[4];
   const mark = days.indexOf(fifth);
   const outcome = row.decision?.date <= through ? row.decision.status : '待判定';
-  const caption = screenNode('figcaption','累计涨跌 · 公告前一交易日收盘为 0%');
+  const caption = screenNode('figcaption','累计涨跌对比');
   const legend = screenNode('p','');
   legend.className = 'watch-chart-legend';
   legend.append(screenNode('span',row.name),screenNode('span','沪深 300'));
@@ -26,11 +26,19 @@ function watchChart(row, through) {
   select.selectedIndex = days.length-1;
   label.append(select);
   const output = screenNode('output','');
+  output.className = 'chart-reading';
   output.setAttribute('aria-live','polite');
+  const stocksValue = screenNode('strong','');
+  const indexValue = screenNode('strong','');
+  const stockMetric = screenNode('span','');
+  const indexMetric = screenNode('span','');
+  stockMetric.append(screenNode('small',row.name),stocksValue);
+  indexMetric.append(screenNode('small','沪深 300'),indexValue);
+  output.append(stockMetric,indexMetric);
   const display = value => (value > 0 ? '+' : '') + value.toFixed(2) + '%';
-  figure.append(caption, legend, canvas);
+  figure.append(caption, output, legend, canvas);
   if (mark >= 0) figure.append(screenNode('p',fifth + ' · 第 5 个交易日 · ' + outcome));
-  figure.append(label, output);
+  figure.append(label,screenNode('small','公告前一交易日收盘为 0%'));
 
   function draw() {
     if (!canvas.clientWidth) return;
@@ -91,7 +99,8 @@ function watchChart(row, through) {
   }
   function inspect() {
     const p = observations[select.value];
-    output.textContent = p ? row.name + ' ' + display(p.stock) + ' · 沪深 300 ' + display(p.index) : '该日缺少同日收盘数据';
+    stocksValue.textContent = p ? display(p.stock) : '暂无数据';
+    indexValue.textContent = p ? display(p.index) : '暂无数据';
     draw();
   }
   select.onchange = inspect;
