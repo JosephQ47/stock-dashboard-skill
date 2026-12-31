@@ -98,5 +98,14 @@ const research = {
     "route": "household",
     "hypothesis": "如果补贴带来更多首次购买清洁机器人的家庭，后续耗材和售后服务也可能增长。可用新增用户及耗材复购率验证。",
     "reviewed": true
+  },
+  "我国东北最大光热项目|https://www.powerchina.cn/zxzx/jcdt/art/2026/art_e1f33e5665924943be56e5de68274b25.html": {
+    "hypothesis": "如果要把这条信息用于盈利分析，还需核对实际交易主体、合同金额和兑现时间。"
+  },
+  "山西太原杏花岭光伏项目|https://www.powerchina.cn/zxzx/jcdt/art/2026/art_e1771d863ce3470797c2731ac9603875.html": {
+    "hypothesis": "如果要把这条信息用于盈利分析，还需核对实际交易主体、合同金额和兑现时间。"
+  },
+  "湖北竹山-潘口抽水蓄能电站|https://www.powerchina.cn/zxzx/mtjj/art/2026/art_693366cd730042aebfca3f718ca67239.html": {
+    "hypothesis": "如果实际利用率低于预期，新增产能分摊的固定成本可能偏高，需观察运营数据。"
   }
 };
