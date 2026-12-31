@@ -161,7 +161,7 @@ summary { min-height: 44px; padding-block: 9px; font-weight: 650; }
   background: radial-gradient(ellipse at 89% 0%, #203a61 0%, transparent 60%), #101d32;
 }
 .hero h1 { font-size: clamp(2.5rem, 6.8vw, 5.1rem); letter-spacing: -.07em; }
-.hero-label, .hero .brief-label, .brief-heading time { color: #bdcde4; font-size: .875rem; }
+.hero .hero-label, .hero .brief-label, .brief-heading time { color: #bdcde4; font-size: .875rem; }
 .hero-label { margin: 0 0 12px; }
 .hero-link {
   display: inline-flex;
@@ -206,3 +206,4 @@ summary { min-height: 44px; padding-block: 9px; font-weight: 650; }
   .hero-link { margin-top: 14px; }
   #watch-results { grid-template-columns: minmax(0, 1fr); }
 }
+
