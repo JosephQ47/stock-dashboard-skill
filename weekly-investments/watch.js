@@ -21,11 +21,17 @@ if (typeof watchData !== 'undefined') {
       const info = row.history?.[day];
       const label = status(row, day);
       const card = document.createElement('details');
-      card.className = 'screen-company';
-      card.append(screenNode('summary', row.name + ' ' + row.code + ' · ' +
-        (info ? format(info.excess) + ' 个百分点' : '暂无同日数据') + ' · ' + label));
+      card.className = 'watch-company';
+      const summary = screenNode('summary', '');
+      const identity = screenNode('span', '');
+      identity.append(screenNode('strong',row.name), screenNode('small',row.code + ' · ' + label));
+      const value = screenNode('span', '');
+      value.className = 'watch-return';
+      value.append(screenNode('strong',info ? format(info.excess) : '—'), screenNode('small','超额 · 百分点'));
+      summary.append(identity,value);
+      card.append(summary);
       const benchmarkDays = Object.keys(market.quotes['000300'].close).filter(d => row.date < d && d <= day).length;
-      card.append(screenNode('p', '公告后 ' + benchmarkDays + ' / 5 个交易日' + (benchmarkDays >= 5 && label !== '正式入选' && label !== '淘汰'
+      card.append(screenNode('p', '公告后已过 ' + benchmarkDays + ' 个交易日' + (benchmarkDays >= 5 && label !== '正式入选' && label !== '淘汰'
         ? ' · 到期，等待完整数据判定' : '')));
       if (info) card.append(screenNode('p','自公告日前收盘起，个股 ' + format(info.stock) + '%，沪深 300 ' +
         format(info.index) + '%，超额 ' + format(info.excess) + ' 个百分点。'));
