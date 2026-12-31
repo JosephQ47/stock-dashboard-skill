@@ -148,3 +148,61 @@ summary { min-height: 44px; padding-block: 9px; font-weight: 650; }
 .watch-chart-legend span::before { content: ""; display: inline-block; width: 1.2em; margin-right: .4em; vertical-align: middle; border-top: 2px solid var(--accent); }
 .watch-chart-legend span+span::before { border-top: 2px dashed var(--chart-index); }
 .watch-chart output { display: block; margin-top: 5px; }
+/* Market overview and the watchlist use a shared reading order across sizes. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+  align-items: center;
+  gap: clamp(22px, 6vw, 88px);
+  margin-top: 20px;
+  padding: clamp(25px, 5vw, 67px);
+  border-radius: 28px;
+  color: #f5f8ff;
+  background: radial-gradient(ellipse at 89% 0%, #203a61 0%, transparent 60%), #101d32;
+}
+.hero h1 { font-size: clamp(2.5rem, 6.8vw, 5.1rem); letter-spacing: -.07em; }
+.hero-label, .hero .brief-label, .brief-heading time { color: #bdcde4; font-size: .875rem; }
+.hero-label { margin: 0 0 12px; }
+.hero-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 22px;
+  padding: 8px 17px;
+  border-radius: 999px;
+  background: #e8f2ff;
+  color: #172d4c;
+  text-decoration: none;
+  font-size: .9375rem;
+  font-weight: 650;
+}
+.hero-link:hover { background: #fff; }
+.hero-link:focus-visible { outline-color: #a5caff; }
+.market-brief { min-width: 0; padding-left: clamp(14px, 3vw, 36px); border-left: 1px solid #486180; }
+.brief-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; }
+.brief-heading p { margin: 0; }
+.hero .brief-close { color: #f4f8ff; font-size: clamp(1.65rem, 3.4vw, 2.85rem); font-weight: 620; font-variant-numeric: tabular-nums; letter-spacing: -.055em; }
+#brief-trend { display: block; width: 100%; height: clamp(62px, 9vw, 100px); }
+#brief-window { margin-bottom: 0; }
+#watch-pool { margin-top: clamp(23px, 4vw, 42px); padding: 0; background: transparent; border: 0; }
+#watch-pool .section-heading { margin-bottom: 14px; }
+#watch-results {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 22px;
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 6px 17px;
+}
+#watch-results .watch-company { padding-inline: 3px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+#watch-results .watch-company summary { min-height: 68px; }
+#watch-results .watch-return strong { font-size: 1.24rem; letter-spacing: -.025em; }
+#daily-screen, .layout > section, aside { border-color: transparent; }
+#watch-pool > .archive { margin-top: 0; }
+#watch-pool > .archive:first-of-type { margin-top: 10px; border-top: 0; }
+@media (max-width: 720px) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 22px; border-radius: 23px; }
+  .market-brief { padding: 12px 0 0; border-left: 0; border-top: 1px solid #486180; }
+  .hero-link { margin-top: 14px; }
+  #watch-results { grid-template-columns: minmax(0, 1fr); }
+}

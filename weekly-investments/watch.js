@@ -1,4 +1,57 @@
 const watchBox = document.getElementById('watch-pool');
+
+function showMarketBrief() {
+  const closes = Object.entries(market.quotes['000300'].close).sort(([a],[b]) => a.localeCompare(b)).slice(-21);
+  if (closes.length < 2) return;
+  const brief = document.getElementById('market-brief');
+  const canvas = document.getElementById('brief-trend');
+  const date = document.getElementById('brief-date');
+  const [day, close] = closes.at(-1);
+  const values = closes.map(([,value]) => value);
+  const change = 100 * (close / values[0] - 1);
+  document.getElementById('brief-close').textContent = close.toLocaleString('zh-CN',
+    {minimumFractionDigits:2,maximumFractionDigits:2});
+  date.textContent = day + ' 收盘';
+  date.dateTime = day;
+  document.getElementById('brief-window').textContent = '近 ' + (closes.length-1) +
+    ' 个交易日 ' + (change > 0 ? '+' : '') + change.toFixed(2) + '%';
+  brief.hidden = false;
+  const observer = new ResizeObserver(() => {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+    const ratio = Math.min(devicePixelRatio || 1, 3);
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    const context = canvas.getContext('2d');
+    context.scale(ratio, ratio);
+    const min = Math.min(...values);
+    const range = Math.max(...values) - min || 1;
+    const points = values.map((value,index) => [3+(width-6)*index/(values.length-1),
+      6+(height-12)*(1-(value-min)/range)]);
+    const gradient = context.createLinearGradient(0,0,0,height);
+    gradient.addColorStop(0,'rgba(89, 155, 249, .30)');
+    gradient.addColorStop(1,'rgba(89, 155, 249, 0)');
+    context.beginPath();
+    points.forEach(([x,y],index) => index ? context.lineTo(x,y) : context.moveTo(x,y));
+    context.lineTo(points.at(-1)[0],height);
+    context.lineTo(points[0][0],height);
+    context.fillStyle = gradient;
+    context.fill();
+    context.beginPath();
+    points.forEach(([x,y],index) => index ? context.lineTo(x,y) : context.moveTo(x,y));
+    context.strokeStyle = '#9ac7ff';
+    context.lineWidth = 2;
+    context.stroke();
+    context.beginPath();
+    context.arc(...points.at(-1),3,0,Math.PI*2);
+    context.fillStyle = '#e9f4ff';
+    context.fill();
+  });
+  observer.observe(canvas);
+}
+showMarketBrief();
+
 if (typeof watchData !== 'undefined') {
   const chooseDay = document.getElementById('watch-day');
   const rowsBox = document.getElementById('watch-results');
